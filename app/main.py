@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import delete, func, select, update
@@ -112,6 +112,13 @@ def see_other(url: str) -> RedirectResponse:
 @app.get("/", response_class=HTMLResponse)
 def landing(request: Request):
     return page(request, "landing.html")
+
+
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+@app.get("/apple-touch-icon-precomposed.png", include_in_schema=False)
+def apple_touch_icon():
+    # iPhone looks for the icon at the site root even without the <link> tag
+    return FileResponse(HERE / "static" / "apple-touch-icon.png", media_type="image/png")
 
 
 @app.get("/payment", response_class=HTMLResponse)

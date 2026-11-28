@@ -36,6 +36,23 @@ def test_public_pages(client):
     assert r.status_code == 303 and r.headers["location"].startswith("/login")
 
 
+def test_phone_icon_and_share_card(client):
+    html = client.get("/").text
+    assert 'rel="apple-touch-icon" href="/static/apple-touch-icon.png"' in html
+    assert 'rel="manifest" href="/static/manifest.json"' in html
+    m = re.search(r'property="og:image" content="([^"]+)"', html)
+    assert m and m.group(1).startswith("http") and m.group(1).endswith("/static/landing/share.jpg")
+    for url in ("/static/landing/share.jpg", "/static/apple-touch-icon.png", "/apple-touch-icon.png",
+                "/static/icon-192.png", "/static/icon-512.png"):
+        assert client.get(url).status_code == 200, url
+    man = client.get("/static/manifest.json").json()
+    assert {i["sizes"] for i in man["icons"]} == {"192x192", "512x512"}
+    for path in ("/app", "/login"):
+        r = client.get(path)
+        if r.status_code == 200:
+            assert "apple-touch-icon" in r.text
+
+
 def test_consent_required(client):
     client.cookies.clear()
     r = client.post("/register", data={"name": "Икс", "email": "x@example.ru", "password": "secret123", "next": "/app"})
