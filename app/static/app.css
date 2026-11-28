@@ -944,3 +944,18 @@ html:has(body.chat-frame), body.chat-frame { height: 100%; overflow: hidden; ove
 .chat-frame .talk__scroll { grid-row: 2; grid-column: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 .chat-frame .talk__scroll::after { content: ""; display: block; height: var(--composer-h, 0px); }
 .chat-frame .talk > .composer { grid-row: 2; grid-column: 1; align-self: end; position: relative; bottom: auto; }
+
+/* «вниз»: a round button over the end of the conversation, shown once you have scrolled up from the last message */
+.to-end { grid-row: 2; grid-column: 1; align-self: end; justify-self: center; z-index: 4;
+  margin-bottom: max(16px, calc(var(--composer-h, 0px) - 4px));
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; cursor: pointer;
+  color: var(--ink); border: 1px solid rgb(18 32 26 / .12); background: rgb(255 253 248 / .86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 1px 2px rgb(18 32 26 / .06), 0 10px 24px -12px rgb(18 32 26 / .45);
+  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.92);
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s, background-color .15s; }
+.to-end.is-shown { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .18s ease, visibility 0s, background-color .15s; }
+.to-end:hover { background: #fffdf8; }
+.to-end:active { transform: scale(.94); }
+.to-end svg { width: 18px; height: 18px; stroke-width: 1.8; }
+@media (prefers-reduced-motion: reduce) { .to-end, .to-end.is-shown { transition: none; } }

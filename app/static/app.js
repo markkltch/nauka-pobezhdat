@@ -124,6 +124,29 @@
       const fit = () => talk.style.setProperty('--composer-h', (field.isConnected ? field.offsetHeight : 0) + 'px');
       new ResizeObserver(fit).observe(field); fit();
     }
+    // «вниз»: once you have scrolled up from the last message, a round button takes you back to it
+    const sc = talk?.querySelector('.talk__scroll');
+    if (sc) {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'to-end'; btn.tabIndex = -1;
+      btn.setAttribute('aria-label', 'К последнему сообщению'); btn.title = 'К последнему сообщению';
+      btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.6M3.6 8.4 8 12.8l4.4-4.4"/></svg>';
+      talk.append(btn);
+      let raf = 0;
+      const check = () => {
+        raf = 0;
+        const away = sc.scrollHeight - sc.scrollTop - sc.clientHeight > Math.max(160, sc.clientHeight * 0.35);
+        btn.classList.toggle('is-shown', away); btn.tabIndex = away ? 0 : -1;
+      };
+      const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
+      sc.addEventListener('scroll', queue, { passive: true });
+      if (window.ResizeObserver) { const ro = new ResizeObserver(queue); ro.observe(sc); sc.firstElementChild && ro.observe(sc.firstElementChild); }
+      btn.addEventListener('click', () => {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        sc.scrollTo({ top: sc.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
+      });
+      check();
+    }
     // the frame follows what is visible: the keyboard pans and shortens the page on an iPhone (Safari, Yandex)
     if (talk && window.visualViewport) {
       const vv = visualViewport, root = document.documentElement.style;
