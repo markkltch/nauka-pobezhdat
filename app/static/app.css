@@ -962,3 +962,6 @@ html.vv-pin .chat-frame .shell { position: fixed; left: 0; right: 0; top: var(--
 .to-end:active { transform: scale(.94); }
 .to-end svg { width: 18px; height: 18px; stroke-width: 1.8; }
 @media (prefers-reduced-motion: reduce) { .to-end, .to-end.is-shown { transition: none; } }
+
+/* no zoom on a double tap (iPhone): taps and buttons answer at once; pinching to zoom still works */
+html, body, a, button, input, select, textarea, label, summary, [role="button"] { touch-action: manipulation; }

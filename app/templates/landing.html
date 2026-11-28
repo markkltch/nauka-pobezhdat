@@ -35,6 +35,8 @@
 <link rel="stylesheet" href="/static/landing/assets/layout/layout.css">
 <link rel="stylesheet" href="/static/landing/assets/icons/icon.css">
 <style>
+  /* no zoom on a double tap (iPhone); pinching to zoom still works */
+  html, body, a, button, input, select, textarea, label, summary { touch-action: manipulation; }
 :root {
   --p-bg: #f4eee2; --p-surface: #fffdf8; --p-ink: #12201a; --p-muted: #46463e;
   --p-accent: #a8142f; --p-accent-ink: #f4eee2; --p-action: #a8142f; --p-action-ink: #f4eee2;
