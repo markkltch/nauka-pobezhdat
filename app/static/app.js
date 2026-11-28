@@ -110,9 +110,20 @@
   // the phone top bar draws its hairline only once the page has scrolled
   {
     let raf = 0;
-    const mark = () => { raf = 0; document.documentElement.classList.toggle('is-scrolled', scrollY > 4); };
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(mark); }, { passive: true });
+    const mark = () => { raf = 0; document.documentElement.classList.toggle('is-scrolled', (document.querySelector('.talk__scroll')?.scrollTop || scrollY) > 4); };
+    // capture: the conversation screen scrolls its own frame, and that scroll does not reach the window
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(mark); }, { passive: true, capture: true });
     mark();
+  }
+
+  // the conversation screen is a fixed frame: only the conversation scrolls, the field floats over its end;
+  // the frame keeps room under the last message as tall as the field
+  {
+    const talk = document.querySelector('.chat-frame .talk'), field = talk?.querySelector(':scope > .composer');
+    if (talk && field && window.ResizeObserver) {
+      const fit = () => talk.style.setProperty('--composer-h', (field.isConnected ? field.offsetHeight : 0) + 'px');
+      new ResizeObserver(fit).observe(field); fit();
+    }
   }
 
   // phone: the side list opens as a drawer
@@ -462,7 +473,9 @@
                 { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)' });
       m.querySelector('time')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 260, fill: 'backwards' });
     }
-    const toBottom = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+    // what scrolls: the frame of the conversation screen, or the page
+    const scroller = () => document.querySelector('.talk__scroll') || document.scrollingElement;
+    const toBottom = () => { const s = scroller(); s.scrollTo({ top: s.scrollHeight, behavior: reduce ? 'auto' : 'smooth' }); };
     // the answer page replaces the head, the side list, the conversation and the field's settings — not the field
     // itself, so the text, the voice button and the focus stay as they are
     function swap(doc) {
@@ -534,9 +547,12 @@
           const fresh = []; for (let n = me?.nextElementSibling; n; n = n.nextElementSibling) if (n.id !== 'end') fresh.push(n);
           fresh.forEach((n, i) => { n.classList.add('is-arriving'); n.style.animationDelay = `${i * 70}ms`; });
           // a short answer: to the end; a long one (a plan): its beginning under the head
-          const top = me ? me.getBoundingClientRect().top + scrollY - before - 16 : 0;
-          const max = document.documentElement.scrollHeight - innerHeight;
-          scrollTo({ top: Math.min(Math.max(top, 0), max), behavior: reduce ? 'auto' : 'smooth' });
+          const s = scroller(), own = s !== document.scrollingElement;
+          // in the frame the head is outside what scrolls; on the page it covers the top
+          const origin = own ? s.getBoundingClientRect().top - s.scrollTop : -scrollY + before;
+          const top = me ? me.getBoundingClientRect().top - origin - 16 : 0;
+          const max = s.scrollHeight - s.clientHeight;
+          s.scrollTo({ top: Math.min(Math.max(top, 0), max), behavior: reduce ? 'auto' : 'smooth' });
         }
       } catch {
         dots.remove(); mine.forEach(m => m.remove());

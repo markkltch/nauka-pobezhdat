@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block body_class %} chat-frame{% endblock %}
 {% block title %}{{ current.title if current else "Новая ситуация" }} — {{ BRAND }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/learn.css?v=3">{% endblock %}
 {% from "_quick.html" import quick %}
@@ -16,6 +17,7 @@
       <div class="talk__title"><h1>Новая ситуация</h1><p>Глазомер, быстрота, натиск — разбор по Суворову</p></div>
       {{ quick("new") }}
     </header>
+    <div class="talk__scroll">
     <div class="feed">
       {% if request.query_params.get('deleted') %}<p class="flash" role="status" data-flash>Разбор удалён.</p>{% endif %}
       {% if request.query_params.get('err') %}<p class="error" role="alert">Наставник не ответил. Попробуйте ещё раз через минуту.</p>{% endif %}
@@ -48,6 +50,7 @@
       </div>
       {% endif %}
     </div>
+    </div>
     {% if not limit %}
       {% with action="/app/new", label="Опишите ситуацию", placeholder="Опишите ситуацию", rows=3, autofocus=true, hint="" %}{% include "_composer.html" %}{% endwith %}
     {% endif %}
@@ -65,6 +68,7 @@
       {{ sit_more(current, "talk__more") }}
     </header>
 
+    <div class="talk__scroll">
     <div class="feed">
       {% for m in current.messages %}
         {% if m.role == 'user' and m.kind == 'file' %}
@@ -204,6 +208,7 @@
       {% if err == 1 %}<p class="error" role="alert">Наставник не ответил. Отправьте сообщение ещё раз.</p>{% endif %}
       {% if ferr %}<p class="error" role="alert">{{ ferr }}</p>{% endif %}
       {% if err == 2 or not room %}<p class="notice">Этот разбор подошёл к концу: разговор получился длинным. Подведите итог выше или начните новую ситуацию и коротко опишите, что уже сделано.</p>{% endif %}
+    </div>
     </div>
 
     {% if room %}

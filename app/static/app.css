@@ -928,3 +928,16 @@ button.kpi[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
 .solo__back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .solo__back:hover { background: rgb(18 32 26 / .12); }
 @media (max-width: 759px) { .solo__back { margin-top: 0; } }
+
+/* ===== the conversation screen is a fixed frame, like an app =====
+   The page itself never moves (no iPhone bounce that drags the field up): the head and the field stay put,
+   only the conversation scrolls — and bounces — between them. The field floats over the end of the conversation;
+   --composer-h (set by app.js) keeps the last message clear of it. */
+html:has(body.chat-frame), body.chat-frame { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.chat-frame .shell { height: 100%; min-height: 0; }
+.chat-frame .side { height: 100%; }
+.chat-frame .talk { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.chat-frame .talk > .talk__head { position: relative; grid-row: 1; }
+.chat-frame .talk__scroll { grid-row: 2; grid-column: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+.chat-frame .talk__scroll::after { content: ""; display: block; height: var(--composer-h, 0px); }
+.chat-frame .talk > .composer { grid-row: 2; grid-column: 1; align-self: end; position: relative; bottom: auto; }
