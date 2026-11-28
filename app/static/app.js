@@ -152,12 +152,26 @@
     // a visible height a little short of the window, which left a blank strip under the frame
     if (talk && window.visualViewport) {
       const vv = visualViewport, root = document.documentElement.style, touch = matchMedia('(pointer: coarse)');
+      const html = document.documentElement;
       const pin = () => {
-        if (!touch.matches || Math.abs(vv.scale - 1) > 0.01) { root.removeProperty('--vv-h'); root.removeProperty('--vv-top'); return; }
+        const on = touch.matches && Math.abs(vv.scale - 1) <= 0.01;
+        html.classList.toggle('vv-pin', on);
+        if (!on) { root.removeProperty('--vv-h'); root.removeProperty('--vv-top'); return; }
         root.setProperty('--vv-h', vv.height + 'px'); root.setProperty('--vv-top', vv.offsetTop + 'px');
       };
       vv.addEventListener('resize', pin); vv.addEventListener('scroll', pin);
       addEventListener('resize', pin); touch.addEventListener?.('change', pin); pin();
+      // temporary: report how this browser sizes the frame (a blank strip under it in Safari on a Mac)
+      let sent = 0, t = 0;
+      const report = () => {
+        if (sent++ > 4) return;
+        const r = e => { const b = document.querySelector(e)?.getBoundingClientRect(); return b ? [Math.round(b.top), Math.round(b.height)] : null; };
+        const d = { v: 16, ua: navigator.userAgent, iw: innerWidth, ih: innerHeight, ch: html.clientHeight, vvh: Math.round(vv.height), vvt: Math.round(vv.offsetTop),
+          sc: vv.scale, sh: screen.height, ah: screen.availHeight, coarse: touch.matches, pin: html.classList.contains('vv-pin'),
+          html: r('html'), body: r('body'), shell: r('.shell'), talk: r('.talk'), dvh: (() => { const x = document.createElement('div'); x.style.cssText = 'position:absolute;height:100dvh;width:1px;visibility:hidden'; document.body.append(x); const h = x.offsetHeight; x.remove(); return h; })() };
+        fetch('/dbg/vp', { method: 'POST', body: JSON.stringify(d), keepalive: true }).catch(() => {});
+      };
+      setTimeout(report, 800); addEventListener('resize', () => { clearTimeout(t); t = setTimeout(report, 600); });
     }
   }
 

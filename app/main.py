@@ -131,6 +131,15 @@ def healthz():
     return {"ok": True}
 
 
+# temporary: how browsers size the conversation frame (to find a blank strip under it in Safari on a Mac)
+@app.post("/dbg/vp", include_in_schema=False)
+async def dbg_viewport(request: Request):
+    body = (await request.body())[:2000].decode("utf-8", "replace").replace("\n", " ")
+    with open(HERE.parent / "vp.log", "a", encoding="utf-8") as f:
+        f.write(dt.datetime.now().isoformat(timespec="seconds") + " " + body + "\n")
+    return Response(status_code=204)
+
+
 @app.get("/offer", response_class=HTMLResponse)
 def offer(request: Request):
     return page(request, "legal_offer.html")
