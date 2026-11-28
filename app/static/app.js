@@ -166,9 +166,9 @@
       const report = () => {
         if (sent++ > 4) return;
         const r = e => { const b = document.querySelector(e)?.getBoundingClientRect(); return b ? [Math.round(b.top), Math.round(b.height)] : null; };
-        const d = { v: 16, ua: navigator.userAgent, iw: innerWidth, ih: innerHeight, ch: html.clientHeight, vvh: Math.round(vv.height), vvt: Math.round(vv.offsetTop),
+        const d = { v: 17, ua: navigator.userAgent, iw: innerWidth, ih: innerHeight, ch: html.clientHeight, vvh: Math.round(vv.height), vvt: Math.round(vv.offsetTop),
           sc: vv.scale, sh: screen.height, ah: screen.availHeight, coarse: touch.matches, pin: html.classList.contains('vv-pin'),
-          html: r('html'), body: r('body'), shell: r('.shell'), talk: r('.talk'), dvh: (() => { const x = document.createElement('div'); x.style.cssText = 'position:absolute;height:100dvh;width:1px;visibility:hidden'; document.body.append(x); const h = x.offsetHeight; x.remove(); return h; })() };
+          html: r('html'), body: r('body'), shell: r('.shell'), side: r('.side'), talk: r('.talk'), comp: r('.talk > .composer'), dvh: (() => { const x = document.createElement('div'); x.style.cssText = 'position:absolute;height:100dvh;width:1px;visibility:hidden'; document.body.append(x); const h = x.offsetHeight; x.remove(); return h; })() };
         fetch('/dbg/vp', { method: 'POST', body: JSON.stringify(d), keepalive: true }).catch(() => {});
       };
       setTimeout(report, 800); addEventListener('resize', () => { clearTimeout(t); t = setTimeout(report, 600); });

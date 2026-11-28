@@ -937,7 +937,9 @@ html:has(body.chat-frame), body.chat-frame { height: 100%; overflow: hidden; ove
 /* the frame is pinned to the part of the screen that is actually visible (app.js sets --vv-top/--vv-h from
    visualViewport): with the keyboard up the iPhone pans and shortens the page, and the field must sit right
    above the keyboard, not behind it */
-.chat-frame .shell { height: 100%; min-height: 0; }
+/* one row exactly as tall as the window: Safari sizes an «auto» row by its content and then resolves the
+   column's 100% against that, which left the conversation 60–70px short of the bottom */
+.chat-frame .shell { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 html.vv-pin .chat-frame .shell { position: fixed; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-h, 100%); }
 .chat-frame .side { height: 100%; }
 .chat-frame .talk { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
