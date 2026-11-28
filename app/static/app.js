@@ -124,12 +124,22 @@
       const fit = () => talk.style.setProperty('--composer-h', (field.isConnected ? field.offsetHeight : 0) + 'px');
       new ResizeObserver(fit).observe(field); fit();
     }
+    // the frame follows what is visible: the keyboard pans and shortens the page on an iPhone (Safari, Yandex)
+    if (talk && window.visualViewport) {
+      const vv = visualViewport, root = document.documentElement.style;
+      const pin = () => {
+        if (Math.abs(vv.scale - 1) > 0.01) { root.removeProperty('--vv-h'); root.removeProperty('--vv-top'); return; }  // pinch zoom: leave it alone
+        root.setProperty('--vv-h', vv.height + 'px'); root.setProperty('--vv-top', vv.offsetTop + 'px');
+      };
+      vv.addEventListener('resize', pin); vv.addEventListener('scroll', pin); pin();
+    }
   }
 
   // phone: the side list opens as a drawer
   const side = document.querySelector('.side'), openers = document.querySelectorAll('[data-menu]');
   if (side && openers.length) {
-    const scrim = document.createElement('div'); scrim.className = 'scrim'; document.body.append(scrim);
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    side.parentElement.append(scrim);   // next to the drawer: the conversation frame is a layer of its own, the dimming must sit inside it
     const phone = matchMedia('(max-width: 759px)');
     // a closed drawer is out of the tab order and hidden from screen readers
     const sync = () => { side.inert = phone.matches && !document.body.classList.contains('menu-open'); };

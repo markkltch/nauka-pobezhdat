@@ -934,7 +934,10 @@ button.kpi[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
    only the conversation scrolls — and bounces — between them. The field floats over the end of the conversation;
    --composer-h (set by app.js) keeps the last message clear of it. */
 html:has(body.chat-frame), body.chat-frame { height: 100%; overflow: hidden; overscroll-behavior: none; }
-.chat-frame .shell { height: 100%; min-height: 0; }
+/* the frame is pinned to the part of the screen that is actually visible (app.js sets --vv-top/--vv-h from
+   visualViewport): with the keyboard up the iPhone pans and shortens the page, and the field must sit right
+   above the keyboard, not behind it */
+.chat-frame .shell { position: fixed; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-h, 100%); min-height: 0; }
 .chat-frame .side { height: 100%; }
 .chat-frame .talk { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
 .chat-frame .talk > .talk__head { position: relative; grid-row: 1; }
