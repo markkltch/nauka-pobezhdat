@@ -147,14 +147,17 @@
       });
       check();
     }
-    // the frame follows what is visible: the keyboard pans and shortens the page on an iPhone (Safari, Yandex)
+    // the frame follows what is visible: the on-screen keyboard pans and shortens the page on a phone or tablet
+    // (Safari, Yandex). Only on touch screens: a computer has no such keyboard, and Safari on a Mac reports
+    // a visible height a little short of the window, which left a blank strip under the frame
     if (talk && window.visualViewport) {
-      const vv = visualViewport, root = document.documentElement.style;
+      const vv = visualViewport, root = document.documentElement.style, touch = matchMedia('(pointer: coarse)');
       const pin = () => {
-        if (Math.abs(vv.scale - 1) > 0.01) { root.removeProperty('--vv-h'); root.removeProperty('--vv-top'); return; }  // pinch zoom: leave it alone
+        if (!touch.matches || Math.abs(vv.scale - 1) > 0.01) { root.removeProperty('--vv-h'); root.removeProperty('--vv-top'); return; }
         root.setProperty('--vv-h', vv.height + 'px'); root.setProperty('--vv-top', vv.offsetTop + 'px');
       };
-      vv.addEventListener('resize', pin); vv.addEventListener('scroll', pin); pin();
+      vv.addEventListener('resize', pin); vv.addEventListener('scroll', pin);
+      addEventListener('resize', pin); touch.addEventListener?.('change', pin); pin();
     }
   }
 
