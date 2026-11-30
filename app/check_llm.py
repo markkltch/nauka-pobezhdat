@@ -21,7 +21,8 @@ def main() -> None:
         from .speech import RATE, URL
         key = s.yandex_speech_api_key or s.yandex_api_key
         r = httpx.post(URL, params={"lang": "ru-RU", "format": "lpcm", "sampleRateHertz": RATE, "folderId": s.yandex_folder_id},
-                       headers={"Authorization": f"Api-Key {key}"}, content=b"\x00\x00" * RATE, timeout=30)
+                       headers={"Authorization": f"Api-Key {key}", "x-data-logging-enabled": "false"},
+                       content=b"\x00\x00" * RATE, timeout=30)
         print("speech: OK SpeechKit отвечает" if r.status_code == 200 else f"speech: ОШИБКА {r.status_code} {r.text[:160]}")
 
 
