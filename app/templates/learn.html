@@ -82,6 +82,27 @@
 
           <section class="uc-path" aria-labelledby="path-h" id="path">
             <div class="uc-card__head"><h2 class="uc-h2" id="path-h">Путь</h2><span class="uc-sub" style="margin: 0">Этап в неделю: три урока, смотр, задание</span></div>
+            {% set rt = L.route(ov.stages) %}
+            {% if rt.nodes %}
+            <figure class="uc-route" data-route aria-label="Путь от рекрута до генерала{% if rt.now %}: вы на этапе {{ rt.now.n }} «{{ rt.now.name }}»{% endif %}">
+              <div class="uc-route__ends" aria-hidden="true"><span>Рекрут</span><span>Генерал</span></div>
+              <div class="uc-route__scroll">
+              <svg class="uc-route__svg" viewBox="0 0 900 150" aria-hidden="true">
+                <path class="uc-route__road" d="{{ rt.d }}"/>
+                {% if rt.d_done %}<path class="uc-route__done" d="{{ rt.d_done }}" pathLength="1"/>{% endif %}
+                {% for nd in rt.nodes %}
+                <g class="uc-route__node is-{{ nd.status }}{% if not nd.ready %} is-later{% endif %}" style="--i: {{ nd.i }}">
+                  {% if nd.status == 'now' %}<circle class="uc-route__pulse" cx="{{ nd.x }}" cy="{{ nd.y }}" r="15"/>{% endif %}
+                  <circle class="uc-route__dot" cx="{{ nd.x }}" cy="{{ nd.y }}" r="15"/>
+                  {% if nd.status == 'done' %}<path class="uc-route__tick" d="M{{ nd.x - 5.5 }} {{ nd.y }}l3.8 3.8 7-7.6"/>{% else %}<text class="uc-route__no" x="{{ nd.x }}" y="{{ nd.y + 4.5 }}">{{ nd.n }}</text>{% endif %}
+                  <text class="uc-route__lbl" x="{{ nd.x }}" y="{{ nd.ly }}">{{ nd.name }}</text>
+                </g>
+                {% endfor %}
+                {% if rt.now %}<g class="uc-route__flag" transform="translate({{ rt.now.x + 9 }} {{ rt.now.y - 12 }})"><line x1="0" y1="2" x2="0" y2="-42"/><path class="uc-route__cloth" d="M0 -42h24l-5.5 7.5 5.5 7.5H0z"/></g>{% endif %}
+              </svg>
+              </div>
+            </figure>
+            {% endif %}
             {% set later = ov.stages|rejectattr('stage.ready')|list %}
             {% for s in ov.stages if s.stage.ready %}{% set st = s.stage %}
             {% set expand = st.ready and s.open and s.reached and s.status != 'done' %}

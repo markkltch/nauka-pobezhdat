@@ -698,8 +698,23 @@ a, button, summary, label, input, select, textarea { touch-action: manipulation;
 .is-arriving { animation: arrive .46s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .composer.is-waiting .composer__send { opacity: .45; pointer-events: none; }
+/* «наставник думает»: the compass needle swings, looking for the direction; four dots march in step */
+.typing__compass { flex: none; width: 22px; height: 22px; display: grid; }
+.typing__compass svg { width: 22px; height: 22px; overflow: visible; }
+.typing__dial { fill: #fffdf8; stroke: var(--ink); stroke-width: 1.6; }
+.typing__ticks { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+.typing__compass circle:last-child { fill: var(--ink); }
+.typing__needle path:first-child { fill: var(--carmine); } .typing__needle path:last-child { fill: var(--ink); opacity: .45; }
+.typing__needle { transform-box: view-box; transform-origin: 11px 11px; animation: needle 2.8s cubic-bezier(.45, 0, .3, 1) infinite; }
+@keyframes needle { 0% { transform: rotate(-42deg); } 24% { transform: rotate(34deg); } 46% { transform: rotate(-18deg); } 64% { transform: rotate(11deg); } 80% { transform: rotate(-3deg); } 100% { transform: rotate(-42deg); } }
+.typing__march { display: inline-flex; align-items: flex-end; gap: 4px; height: 12px; }
+.typing__march i { width: 5px; height: 5px; border-radius: 1.5px; background: var(--carmine); opacity: .35; animation: march 1.2s ease-in-out infinite; }
+.typing__march i:nth-child(2) { animation-delay: .15s; } .typing__march i:nth-child(3) { animation-delay: .3s; } .typing__march i:nth-child(4) { animation-delay: .45s; }
+@keyframes march { 0%, 55%, 100% { transform: none; opacity: .35; } 20% { transform: translateY(-5px); opacity: 1; } }
+@media (max-width: 420px) { .typing { flex-wrap: wrap; row-gap: 6px; } }
 @media (prefers-reduced-motion: reduce) {
   .typing__dots i { animation: none; opacity: .7; } .msg--typing, .is-arriving { animation: none; }
+  .typing__needle, .typing__march i { animation: none; } .typing__march i { opacity: .7; }
 }
 
 /* ---- the shtab's board: the situation at a glance, tasks grouped by the plan they serve, the people's load ---- */
@@ -709,7 +724,7 @@ a, button, summary, label, input, select, textarea { touch-action: manipulation;
 .shtab-head .uc-tabs a[aria-current] { color: var(--ink); }
 .board { padding-top: var(--s-6); gap: var(--s-6); }
 .board__main { min-width: 0; display: grid; gap: var(--s-5); align-content: start; }
-.board__side { display: grid; gap: var(--s-4); align-content: start; position: sticky; top: var(--s-5); }
+.board__side { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--s-4); align-content: start; position: sticky; top: var(--s-5); }
 
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .kpi { display: grid; gap: 6px; align-content: start; text-align: left; padding: 16px 18px; border: 0; border-radius: 16px; background: var(--surface);
@@ -965,3 +980,70 @@ html.vv-pin .chat-frame .shell { position: fixed; left: 0; right: 0; top: var(--
 
 /* no zoom on a double tap (iPhone): taps and buttons answer at once; pinching to zoom still works */
 html, body, a, button, input, select, textarea, label, summary, [role="button"] { touch-action: manipulation; }
+
+/* «Отправить в штаб»: the steps fly to the shtab, a counter lights up there; on the board the tasks land */
+.fly-chip { position: fixed; left: 0; top: 0; z-index: 90; display: inline-flex; align-items: center; gap: 8px; max-width: 280px; padding: 6px 12px 6px 6px;
+  border-radius: 999px; background: #fffdf8; color: var(--ink); font-size: 13.5px; line-height: 1.2; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 0 0 1.5px var(--carmine), 0 12px 26px -12px rgb(18 32 26 / .55); will-change: transform; }
+.fly-chip__av { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #f4eee2; font-size: 10.5px; font-weight: 600; }
+.fly-chip__t { overflow: hidden; text-overflow: ellipsis; }
+.fly-badge { position: fixed; z-index: 91; min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--carmine); color: #fffdf8;
+  font-size: 12.5px; font-weight: 600; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.fly-badge.is-on { opacity: 1; }
+.step.is-sent { animation: step-sent .9s ease both; }
+@keyframes step-sent { 0% { background: transparent; } 30% { background: color-mix(in oklab, var(--carmine) 9%, transparent); } 100% { background: transparent; } }
+.op.is-landing { animation: op-land 2.6s ease both; }
+@keyframes op-land { 0%, 45% { box-shadow: 0 0 0 2px var(--carmine); } 100% { box-shadow: 0 0 0 1px var(--line); } }
+.op.is-landing .tk { animation: tk-land .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.25s + var(--i, 0) * 110ms); }
+@keyframes tk-land { from { opacity: 0; transform: translateY(-16px); background: color-mix(in oklab, var(--carmine) 10%, var(--surface)); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+
+/* «Учение» · Путь: the march across the map — the road draws itself up to where you are, a flag on your stage */
+.uc-path { min-width: 0; }
+.uc-route { min-width: 0; max-width: 100%; margin: 0 0 16px; padding: 14px 18px 8px; border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.uc-route__ends { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.uc-route__scroll { overflow-x: auto; scrollbar-width: none; }
+.uc-route__scroll::-webkit-scrollbar { display: none; }
+.uc-route__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.uc-route__svg text { stroke: none; } .uc-route__svg circle, .uc-route__svg path, .uc-route__svg line { vector-effect: none; }
+.uc-route__road { fill: none; stroke: rgb(18 32 26 / .28); stroke-width: 2.5; stroke-dasharray: 2 9; stroke-linecap: round; }
+.uc-route__done { fill: none; stroke: var(--carmine); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.uc-route__dot { fill: #fffdf8; stroke: rgb(18 32 26 / .3); stroke-width: 1.8; }
+.uc-route__no { fill: var(--ink); font: 600 13px/1 var(--font-text); text-anchor: middle; }
+.uc-route__lbl { fill: var(--muted); font: 500 12.5px/1 var(--font-text); text-anchor: middle; }
+.uc-route__node.is-done .uc-route__dot { fill: var(--carmine); stroke: var(--carmine); }
+.uc-route__tick { fill: none; stroke: #fffdf8; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.uc-route__node.is-now .uc-route__dot { fill: #e9cf97; stroke: #8a6a24; stroke-width: 2; }
+.uc-route__node.is-now .uc-route__lbl { fill: var(--ink); font-weight: 600; }
+.uc-route__node.is-later .uc-route__dot { stroke-dasharray: 3 3; }
+.uc-route__pulse { fill: none; stroke: #c9a85a; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: route-pulse 2.4s ease-out infinite; }
+.uc-route__flag line { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.uc-route__cloth { fill: var(--carmine); transform-box: fill-box; transform-origin: 0 50%; animation: route-flag 1.3s ease-in-out infinite alternate; }
+@keyframes route-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(2); opacity: 0; } }
+@keyframes route-flag { from { transform: skewY(-6deg); } to { transform: skewY(5deg) scaleX(.9); } }
+/* drawn once it comes into view */
+.uc-route.is-armed .uc-route__done { stroke-dashoffset: 1; }
+.uc-route.is-armed .uc-route__node { opacity: 0; transform: translateY(6px); }
+.uc-route.is-armed .uc-route__flag { opacity: 0; }
+.uc-route__node, .uc-route__flag { transition: opacity .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
+.uc-route.is-in .uc-route__done { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.45, 0, .2, 1) .15s; }
+.uc-route.is-in .uc-route__node { opacity: 1; transform: none; transition-delay: calc(.1s + var(--i) * .1s); }
+.uc-route.is-in .uc-route__flag { opacity: 1; transition-delay: 1.4s; }
+@media (max-width: 639px) {
+  .uc-route { padding: 12px 0 6px; } .uc-route__ends { padding: 0 14px; }
+  .uc-route__svg { width: 760px; max-width: none; padding: 0 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .uc-route__pulse, .uc-route__cloth { animation: none; } .uc-route * { transition: none !important; } }
+
+/* a new rank: the medal comes in with a bounce, golden rays turn behind it, a salute bursts out */
+.rankup { position: relative; display: grid; place-items: center; width: 148px; height: 148px; margin: 8px auto 4px; }
+.rankup__glow { position: absolute; left: 50%; top: 50%; width: min(340px, 92vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.rankup__rays { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgb(201 168 90 / .38) 0deg 5deg, transparent 5deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 28%, transparent 68%); mask-image: radial-gradient(circle, #000 28%, transparent 68%);
+  animation: rays-in .9s ease .25s both, rays-turn 24s linear infinite; }
+.rankup__medal { position: relative; animation: medal-in .75s cubic-bezier(.3, 1.45, .5, 1) .05s both; }
+.rankup__spark { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 2px; pointer-events: none; }
+@keyframes rays-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes rays-turn { to { rotate: 360deg; } }
+@keyframes medal-in { from { opacity: 0; transform: scale(.3) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rankup__rays, .rankup__medal { animation: none; } }

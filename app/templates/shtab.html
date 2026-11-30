@@ -54,7 +54,7 @@
 
 <main class="board" id="board" data-me="{{ user.id }}">
   <div class="board__main">
-    {% if flash %}<p class="flash" role="status" data-flash data-toast="{{ flash }}">{{ {'added': 'Задача добавлена.', 'saved': 'Сохранено.', 'deleted': 'Задача удалена.', 'reminded': 'Напоминание ушло на почту.', 'removed': 'Участник исключён из штаба.', 'renamed': 'Название сохранено.', 'failed': 'Письмо не ушло. Попробуйте позже.'}.get(flash, '') }}</p>{% endif %}
+    {% if flash %}<p class="flash" role="status" data-flash data-toast="{{ flash }}">{{ {'sent': 'План в штабе — задачи у исполнителей.', 'added': 'Задача добавлена.', 'saved': 'Сохранено.', 'deleted': 'Задача удалена.', 'reminded': 'Напоминание ушло на почту.', 'removed': 'Участник исключён из штаба.', 'renamed': 'Название сохранено.', 'failed': 'Письмо не ушло. Попробуйте позже.'}.get(flash, '') }}</p>{% endif %}
 
     <section class="sit" aria-label="Обстановка">
       <div class="kpis" role="group" aria-label="Обстановка — нажмите, чтобы показать эти задачи">
@@ -117,7 +117,7 @@
     </form>
 
     {% for op in b.ops %}
-    <section class="op" data-op aria-labelledby="op{{ loop.index }}">
+    <section class="op" data-op{% if op.plan %} data-plan="{{ op.plan.id }}"{% endif %} aria-labelledby="op{{ loop.index }}">
       <header class="op__head">
         <p class="op__kick">{% if op.plan %}План из разбора{% else %}Задачи вне планов{% endif %}{% if op.late %}<span class="op__hot">горит {{ op.late }}</span>{% endif %}</p>
         <h2 id="op{{ loop.index }}">{{ op.plan.title if op.plan else 'Отдельные задачи' }}</h2>

@@ -756,7 +756,7 @@ def plan_send(pid: int, shtab_id: int = Form(...), user: User = Depends(auth.req
         if who in {"вы", "я", user.display_name.lower()} or (who.split() or [""])[0].strip(",") in {"вы", "я"}:
             step.assignee_id = user.id
     db.commit()
-    return see_other(f"/shtab/{shtab.id}")
+    return see_other(f"/shtab/{shtab.id}?done=sent&plan={plan.id}")
 
 
 @app.post("/steps/{step_id}/toggle")

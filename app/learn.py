@@ -652,3 +652,40 @@ def diag_map(db: Session, user: User) -> list[dict]:
             basis.append(sig[0].lower() + sig[1:])
         rows.append({"stage": s, "kind": kind, "basis": "; ".join(basis).capitalize() if basis else "Пока нет данных"})
     return rows
+
+
+def route(stages: list[dict]) -> dict:
+    """The «Путь» as a march across a map: nine stages on a winding road, the road solid up to where you are,
+    a flag on the current stage. Coordinates in a 900×150 box; labels above the high nodes, below the low ones."""
+    n = len(stages)
+    if not n:
+        return {"nodes": [], "d": "", "d_done": "", "now": None}
+    xs = [60 + i * (780 / max(1, n - 1)) for i in range(n)]
+    ys = [64 if i % 2 == 0 else 98 for i in range(n)]
+    pts = list(zip(xs, ys))
+
+    def curve(p):
+        if len(p) < 2:
+            return ""
+        d = f"M{p[0][0]:.1f} {p[0][1]:.1f}"
+        for i in range(len(p) - 1):
+            p0, p1, p2 = p[i - 1] if i else p[i], p[i], p[i + 1]
+            p3 = p[i + 2] if i + 2 < len(p) else p[i + 1]
+            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+            d += f" C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+        return d
+
+    # where you are: the stage in work, else the first one not yet done (all done: the last, the flag on victory)
+    now = next((i for i, s in enumerate(stages) if s["status"] == "now"), None)
+    if now is None:
+        now = next((i for i, s in enumerate(stages) if s["status"] != "done"), n - 1)
+    nodes = []
+    for i, (s, (x, y)) in enumerate(zip(stages, pts)):
+        status = s["status"] or "next"
+        if i == now and status != "done":
+            status = "now"
+        below = i % 2 == 1 or i == now
+        nodes.append({"i": i, "x": round(x, 1), "y": y, "n": s["stage"]["n"], "name": s["stage"]["name"],
+                      "status": status, "ready": bool(s["stage"].get("ready")), "ly": y + 34 if below else y - 25})
+    return {"nodes": nodes, "d": curve(pts), "d_done": curve(pts[:now + 1]), "now": nodes[now]}

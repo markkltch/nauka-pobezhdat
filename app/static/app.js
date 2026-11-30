@@ -1,6 +1,7 @@
 // Наука побеждать · Штаб — interface behaviour: composer, voice, attachments, mobile menu.
 (() => {
   const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const landingPlan = new URLSearchParams(location.search).get('plan');  // read before the board tidies the address
 
   // a long request (the mentor thinks for 10–30 s): lock the form and say so
   document.addEventListener('submit', e => {
@@ -304,7 +305,7 @@
   // ⋯ on a task: change, nudge the assignee, delete; ⋯ on a person (for the head): remove from the shtab
   const board = document.getElementById('board');
   if (board && board.querySelector('.sit')) {
-    const said = { added: 'Задача добавлена', saved: 'Сохранено', deleted: 'Задача удалена', reminded: 'Напоминание ушло на почту',
+    const said = { sent: 'План в штабе — задачи у исполнителей', added: 'Задача добавлена', saved: 'Сохранено', deleted: 'Задача удалена', reminded: 'Напоминание ушло на почту',
                    removed: 'Участник исключён из штаба', renamed: 'Название сохранено', failed: 'Письмо не ушло. Попробуйте позже' };
     const crew = () => JSON.parse(document.getElementById('crew-data')?.textContent || '[]');
     let toastEl = null, toastT = 0;
@@ -497,8 +498,11 @@
       return m;
     };
     const typing = () => {
-      const m = el('div', 'msg msg--bot msg--typing', '<span class="av av--red" aria-hidden="true"><span class="mark" data-mark="arc"></span></span><div class="bot"><p class="typing" role="status"><span class="typing__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Наставник думает</span></p></div>');
-      setTimeout(() => { const s = m.querySelector('.typing > span:last-child'); if (s) s.textContent = 'Наставник думает — обычно 10–30 секунд'; }, 7000);
+      // the compass needle looks for the direction, the dots march in step
+      const m = el('div', 'msg msg--bot msg--typing', '<span class="av av--red" aria-hidden="true"><span class="mark" data-mark="arc"></span></span><div class="bot"><p class="typing" role="status">'
+        + '<span class="typing__compass" aria-hidden="true"><svg viewBox="0 0 22 22"><circle class="typing__dial" cx="11" cy="11" r="9.3"/><path class="typing__ticks" d="M11 2.4v2.2M11 17.4v2.2M2.4 11h2.2M17.4 11h2.2"/><g class="typing__needle"><path d="M11 4.4 13.3 11H8.7z"/><path d="M11 17.6 8.7 11h4.6z"/></g><circle cx="11" cy="11" r="1.5"/></svg></span>'
+        + '<span class="typing__t">Наставник обдумывает обстановку</span><span class="typing__march" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p></div>');
+      setTimeout(() => { const s = m.querySelector('.typing__t'); if (s) s.textContent = 'Наставник обдумывает обстановку — обычно 10–30 секунд'; }, 7000);
       return m;
     };
     // the message leaves the field: from where its text stood in the field to its place in the conversation
@@ -613,4 +617,99 @@
 
   // keep the conversation at its end after an answer
   if (location.hash === '#end') document.getElementById('end')?.scrollIntoView({ block: 'end' });
+
+  // «Отправить в штаб»: the plan's steps fly, each with its person, to the shtab (the sidebar link on a computer,
+  // the menu button on a phone), then the shtab's board opens. Any trouble — the form simply goes.
+  document.addEventListener('submit', e => {
+    const f = e.target;
+    if (!(f instanceof HTMLFormElement) || !f.classList.contains('plan-actions__send') || f.dataset.flown) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
+    e.preventDefault(); f.dataset.flown = '1';
+    const go = () => HTMLFormElement.prototype.submit.call(f);
+    const safety = setTimeout(go, 2600);
+    try {
+      const btn = f.querySelector('[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = 'Отправляем в штаб…'; }
+      const seen = r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      const id = f.querySelector('[name=shtab_id]')?.value;
+      const aim = [document.querySelector(`.side a[href="/shtab/${id}"]`), document.querySelector('.talk__menu'), btn]
+        .find(n => n && seen(n.getBoundingClientRect()));
+      const to = aim.getBoundingClientRect(), tx = to.left + Math.min(to.width / 2, 40), ty = to.top + to.height / 2;
+      const steps = [...document.querySelectorAll('ul.steps > li.step')].filter(li => seen(li.getBoundingClientRect())).slice(0, 6);
+      const from = steps.length ? steps : [btn];
+      let landed = 0; const badge = document.createElement('span'); badge.className = 'fly-badge'; document.body.append(badge);
+      badge.style.left = `${Math.min(to.right, innerWidth - 40) - 6}px`; badge.style.top = `${to.top - 10}px`;
+      from.forEach((li, i) => {
+        const r = li.getBoundingClientRect(), who = li.querySelector('.who .av')?.textContent.trim() || '✓';
+        const tn = li.querySelector('.step__text')?.cloneNode(true); tn?.querySelectorAll('.kind').forEach(k => k.remove());
+        const txt = (tn?.textContent || 'Задача').trim().replace(/\s+/g, ' ');
+        const chip = document.createElement('div'); chip.className = 'fly-chip';
+        chip.innerHTML = '<span class="fly-chip__av"></span><span class="fly-chip__t"></span>';
+        chip.firstChild.textContent = who; chip.lastChild.textContent = txt.length > 34 ? txt.slice(0, 33) + '…' : txt;
+        document.body.append(chip);
+        const x0 = r.left + 12, y0 = r.top + Math.min(r.height / 2, 24) - 17, x1 = tx - 20, y1 = ty - 17;
+        const cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 120;
+        const frames = [];
+        for (let k = 0; k <= 12; k++) {
+          const t = k / 12, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+          frames.push({ transform: `translate(${x}px, ${y}px) scale(${1 - .55 * t})`, opacity: t > .9 ? (1 - t) * 10 : 1 });
+        }
+        li.classList?.add('is-sent');
+        const a = chip.animate(frames, { duration: 780, delay: 120 + i * 120, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'both' });
+        a.onfinish = () => {
+          chip.remove(); landed++;
+          badge.textContent = `+${landed}`; badge.classList.add('is-on');
+          aim.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+          badge.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+          if (landed === from.length) { clearTimeout(safety); setTimeout(go, 380); }
+        };
+      });
+    } catch (_) { clearTimeout(safety); go(); }
+  });
+
+  // a new rank: a salute bursts out of the medal (once, a moment after it lands)
+  const rank = document.querySelector('[data-rankup]');
+  if (rank && Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setTimeout(() => {
+      const colors = ['#e9cf97', '#c9a85a', '#a8142f', '#12201a', '#fffdf8'];
+      for (let i = 0; i < 34; i++) {
+        const p = document.createElement('i'); p.className = 'rankup__spark';
+        p.style.background = colors[i % colors.length]; if (i % 3 === 0) p.style.borderRadius = '50%';
+        if (colors[i % colors.length] === '#fffdf8') p.style.boxShadow = '0 0 0 1px rgb(18 32 26 / .15)';
+        rank.append(p);
+        const a = (i / 34) * Math.PI * 2 + (i % 5) * .11, v = 110 + (i * 47 % 90), dx = Math.cos(a) * v, dy = Math.sin(a) * v;
+        p.animate([
+          { transform: 'translate(0, 0) rotate(0) scale(.6)', opacity: 1 },
+          { transform: `translate(${dx * .7}px, ${dy * .7 - 20}px) rotate(${(i % 2 ? 1 : -1) * 200}deg) scale(1)`, opacity: 1, offset: .45 },
+          { transform: `translate(${dx}px, ${dy + 70}px) rotate(${(i % 2 ? 1 : -1) * 420}deg) scale(.8)`, opacity: 0 }
+        ], { duration: 1500 + (i % 4) * 160, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards' }).onfinish = () => p.remove();
+      }
+    }, 520);
+  }
+
+  // «Учение» · Путь: the road draws itself once it comes into view; on a phone the map scrolls to where you are
+  const route = document.querySelector('[data-route]');
+  if (route) {
+    const sc = route.querySelector('.uc-route__scroll'), now = route.querySelector('.uc-route__node.is-now .uc-route__dot');
+    if (sc && now && sc.scrollWidth > sc.clientWidth + 4) {
+      const svg = route.querySelector('svg'), k = svg.getBoundingClientRect().width / 900;
+      sc.scrollLeft = Math.max(0, +now.getAttribute('cx') * k - sc.clientWidth / 2);
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window && route.getBoundingClientRect().top > innerHeight * .2) {
+      route.classList.add('is-armed');
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); requestAnimationFrame(() => route.classList.add('is-in')); } }, { threshold: .4 });
+      io.observe(route);
+    }
+  }
+
+  // the shtab's board after «Отправить в штаб»: the plan's tasks land one by one
+  {
+    const pid = landingPlan;
+    const op = pid && document.querySelector(`.op[data-plan="${CSS.escape(pid)}"]`);
+    if (op && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      op.querySelectorAll('.tk').forEach((t, i) => t.style.setProperty('--i', i));
+      op.classList.add('is-landing');
+      const r = op.getBoundingClientRect(); if (r.top > innerHeight * .7 || r.bottom < 0) op.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      setTimeout(() => op.classList.remove('is-landing'), 3200);
+    }
+  }
 })();

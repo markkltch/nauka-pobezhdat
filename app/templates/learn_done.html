@@ -23,7 +23,7 @@
       </div>
     {% else %}
       {% if new_rank %}
-      <span class="uc-medal" aria-hidden="true" style="width: 148px; height: 148px">{{ ic('rank') }}</span>
+      <span class="rankup" data-rankup aria-hidden="true"><span class="rankup__glow"><span class="rankup__rays"></span></span><span class="uc-medal rankup__medal" style="width: 148px; height: 148px">{{ ic('rank') }}</span></span>
       <p class="uc-label" style="color: #6b5216">Этап {{ stage.n }} «{{ stage.name }}» пройден</p>
       <h1>Вам присвоен чин {{ {'Рядовой':'рядового','Капрал':'капрала','Сержант':'сержанта','Прапорщик':'прапорщика','Поручик':'поручика','Капитан':'капитана','Майор':'майора','Полковник':'полковника','Генерал':'генерала'}.get(ov.rank_name, ov.rank_name|lower) }}</h1>
       <p>Смотр сдан, приказ этапа исполнен. Чин дают только за дело вместе с уроками.</p>
