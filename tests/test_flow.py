@@ -53,6 +53,37 @@ def test_phone_icon_and_share_card(client):
             assert "apple-touch-icon" in r.text
 
 
+def test_yandex_keeps_no_copy_of_requests(monkeypatch):
+    """Requests to Yandex's model and speech recognition ask Yandex not to store them."""
+    from app import llm, speech
+    seen = []
+
+    class R:
+        status_code = 200
+        text = ""
+
+        def __init__(self, body):
+            self._body = body
+
+        def json(self):
+            return self._body
+
+        def raise_for_status(self):
+            pass
+
+    def post(url, headers=None, **kw):
+        seen.append(headers or {})
+        if "chat/completions" in url:
+            return R({"choices": [{"message": {"content": "ok"}}], "usage": {}})
+        return R({"result": "текст"})
+
+    monkeypatch.setattr(llm.httpx, "post", post)
+    llm.YandexAIStudio().chat([{"role": "user", "content": "x"}], "light", 0.3, 10)
+    assert seen[-1].get("x-data-logging-enabled") == "false"
+    src = open(speech.__file__, encoding="utf-8").read()
+    assert '"x-data-logging-enabled": "false"' in src
+
+
 def test_consent_required(client):
     client.cookies.clear()
     r = client.post("/register", data={"name": "Икс", "email": "x@example.ru", "password": "secret123", "next": "/app"})

@@ -99,7 +99,10 @@ class YandexAIStudio:
         model = s.yandex_strong_model if tier == "strong" else s.yandex_light_model
         r = httpx.post(
             f"{s.yandex_base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Api-Key {s.yandex_api_key}", "OpenAI-Project": s.yandex_folder_id},
+            # x-data-logging-enabled: false — Yandex keeps no copy of the request (by default it logs every one);
+            # the users' situations must not stay on Yandex's servers
+            headers={"Authorization": f"Api-Key {s.yandex_api_key}", "OpenAI-Project": s.yandex_folder_id,
+                     "x-data-logging-enabled": "false"},
             json={"model": f"gpt://{s.yandex_folder_id}/{model}", "messages": messages,
                   "temperature": temperature, "max_tokens": max_tokens},
             timeout=s.llm_timeout_s,

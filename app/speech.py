@@ -51,7 +51,8 @@ def recognize(db: Session, user: User, pcm: bytes) -> str:
         key = s.yandex_speech_api_key or s.yandex_api_key
         r = httpx.post(URL, params={"lang": "ru-RU", "format": "lpcm", "sampleRateHertz": RATE,
                                     "folderId": s.yandex_folder_id, "topic": "general"},
-                       headers={"Authorization": f"Api-Key {key}"}, content=pcm, timeout=40)
+                       headers={"Authorization": f"Api-Key {key}", "x-data-logging-enabled": "false"},  # Yandex keeps no copy
+                       content=pcm, timeout=40)
         if r.status_code >= 400:
             raise VoiceError(f"SpeechKit {r.status_code}: {r.text[:200]}")
         text = (r.json().get("result") or "").strip()
