@@ -4,6 +4,7 @@ from .config import get_settings
 
 EDITION = "24 ноября 2026 г."
 IP_EDITION = "26 ноября 2026 г."
+PRIVACY_IP_EDITION = "1 декабря 2026 г."  # policy rebuilt by purposes, rights and protection measures
 
 OPERATOR = {
     "full": "Автономная некоммерческая организация высшего образования «Открытый гуманитарный институт»",
@@ -62,5 +63,6 @@ def current() -> dict:
         "PROCESSORS": PROCESSORS if tbank else (*PROCESSORS, YOOKASSA),
         "OFFER_EDITION": IP_EDITION if tbank else EDITION,
         "EDITION": IP_EDITION if ip_operator else EDITION,
+        "PRIVACY_EDITION": PRIVACY_IP_EDITION if ip_operator else EDITION,
         "TBANK": tbank,
     }

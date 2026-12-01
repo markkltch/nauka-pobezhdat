@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app.db import SessionLocal
 from app.main import app
-from app.models import LoginCode, Step, Usage
+from app.models import LoginCode, Step, Usage, User
 
 
 @pytest.fixture(scope="module")
@@ -441,3 +441,41 @@ def test_shtab_rename(client):
     client.get(f"/join/{invite}")
     assert "data-shtab-edit" not in client.get(f"/shtab/{shtab_id}").text
     assert client.post(f"/shtab/{shtab_id}/edit", data={"name": "Чужое"}).status_code == 403
+
+
+def test_sent_plan_hands_steps_to_named_members(client):
+    sign_in(client, "head@example.ru", name="Олег Сомов")
+    r = client.post("/app/new", data={"text": "Склад и продажи спорят о сроках"}, follow_redirects=False)
+    sid = int(r.headers["location"].rsplit("/", 1)[1])
+    client.post(f"/app/{sid}/say", data={"text": "Оба отдела мои, срок — месяц"})
+    shtab_url = client.post("/shtab/new", data={"name": "Коммерция"}, follow_redirects=False).headers["location"]
+    shtab_id = int(shtab_url.rsplit("/", 1)[1])
+    page = client.get(f"/app/{sid}").text
+    pid = int(re.search(r"/plans/(\d+)/send", page).group(1))
+    invite = re.search(r"/join/([\w-]+)", client.get(shtab_url).text).group(1)
+    sign_in(client, "anna2@example.ru", name="Ковалёва Анна")
+    client.get(f"/join/{invite}")
+    with SessionLocal() as db:
+        steps = db.scalars(select(Step).where(Step.plan_id == pid).order_by(Step.position)).all()
+        steps[2].owner_name = "Анна Ковалева"   # the mentor writes the name its own way
+        steps[3].owner_name = "Пётр Сидоров"    # not in the штаб
+        db.commit()
+    sign_in(client, "head@example.ru", name="Олег Сомов")
+    client.post(f"/plans/{pid}/send", data={"shtab_id": shtab_id})
+    with SessionLocal() as db:
+        steps = db.scalars(select(Step).where(Step.plan_id == pid).order_by(Step.position)).all()
+        anna = db.scalars(select(User).where(User.email == "anna2@example.ru")).one()
+        head = db.scalars(select(User).where(User.email == "head@example.ru")).one()
+        assert steps[0].assignee_id == head.id      # «Вы»
+        assert steps[2].assignee_id == anna.id      # named member
+        assert steps[3].assignee_id is None         # outside the штаб: the head assigns later
+
+
+def test_privacy_lists_purposes_rights_and_no_foreign_fonts(client):
+    page = client.get("/privacy").text
+    for part in ("Цели обработки", "Категории субъектов", "Правовое основание", "Срок обработки",
+                 "Права субъекта", "Сведения о реализуемых требованиях к защите", "территории Российской Федерации"):
+        assert part in page
+    for url in ("/", "/privacy", "/login"):
+        assert "googleapis" not in client.get(url).text
+    assert client.get("/static/fonts/fonts.css").status_code == 200

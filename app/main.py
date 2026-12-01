@@ -750,11 +750,20 @@ def plan_send(pid: int, shtab_id: int = Form(...), user: User = Depends(auth.req
         raise HTTPException(404)
     shtab = _member_shtab(db, user, shtab_id)
     plan.sent_to_shtab_id = shtab.id
+    # a step named after someone in this штаб goes straight to them: «Анна Ковалёва», «ковалёва анна»
+    def key(name: str) -> str:
+        return " ".join(sorted(name.lower().replace("ё", "е").replace(",", " ").split()))
+    team = {}
+    for m in db.scalars(select(Member).where(Member.shtab_id == shtab.id)):
+        if m.user_id != user.id and m.user and (m.user.name or "").strip():
+            team.setdefault(key(m.user.name), []).append(m.user_id)
     for step in plan.steps:
         step.shtab_id = shtab.id
         who = step.owner_name.strip().lower()
         if who in {"вы", "я", user.display_name.lower()} or (who.split() or [""])[0].strip(",") in {"вы", "я"}:
             step.assignee_id = user.id
+        elif len(team.get(key(who), [])) == 1:  # two people with one name: leave the choice to the head
+            step.assignee_id = team[key(who)][0]
     db.commit()
     return see_other(f"/shtab/{shtab.id}?done=sent&plan={plan.id}")
 

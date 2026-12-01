@@ -20,6 +20,7 @@
 /* the side list */
 .side { position: sticky; top: 0; height: 100svh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s-3);
   padding: var(--s-5) var(--s-4); background: var(--surface); border-right: 1px solid var(--line); }
+.side > * { flex-shrink: 0; }  /* a long list scrolls the side; the button and the logo keep their height */
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 var(--s-2); height: 44px; font: 500 18px/1 var(--font-display); letter-spacing: -0.01em; }
 .brand .mark { width: 20px; height: 20px; background: var(--carmine); }
 .side__new { width: 100%; gap: var(--s-2); }
@@ -249,6 +250,13 @@
 .legal { font-size: 16px; line-height: 1.6; }
 .legal h2 { font-size: 20px; margin: var(--s-5) 0 var(--s-2); }
 .legal p, .legal ul { margin: 0 0 var(--s-3); }
+.legal .purposes { display: grid; gap: var(--s-3); margin: 0 0 var(--s-4); }
+.legal .purpose { padding: var(--s-4); border-radius: var(--r-sm, 12px); background: var(--bg); }
+.legal .purpose h3 { margin: 0 0 var(--s-2); font-size: 16px; line-height: 1.4; font-weight: 600; }
+.legal .purpose dl { margin: 0; display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 6px 16px; font-size: 15px; line-height: 1.5; }
+.legal .purpose dt { color: var(--muted); }
+.legal .purpose dd { margin: 0; }
+@media (max-width: 639px) { .legal .purpose dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .legal .purpose dd { margin-bottom: 8px; } }
 .btn-row select { height: 44px; }
 .plan .step form { min-width: 0; }
 @media (max-width: 759px) {
