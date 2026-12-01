@@ -513,6 +513,9 @@ def app_home(request: Request, user: User = Depends(auth.require_user), db: Sess
     if r := _gate(db, user):
         return r
     show_gift = access.gift(db, user)
+    # the owners can look at the gift window at any time: /app?gift=preview (nothing is granted)
+    if request.query_params.get("gift") == "preview" and user.email in get_settings().admins:
+        show_gift = True
     return page(request, "app.html", user=user, current=None, **_sidebar(db, user),
                 limit=not access.can_start(db, user), show_gift=show_gift, GIFT_PLANS=access.GIFT_PLANS)
 

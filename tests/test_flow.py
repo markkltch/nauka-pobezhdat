@@ -495,3 +495,10 @@ def test_gift_after_second_plan_once(client, monkeypatch):
     with SessionLocal() as db:
         u = db.scalars(select(User).where(User.email == "gift@example.ru")).one()
         assert u.extra_plans == 5 and u.gift_at and u.gift_seen_at
+
+
+def test_owner_can_preview_gift(client):
+    sign_in(client, "boss@example.ru", name="Марк")      # an owner in the tests
+    assert "data-gift" in client.get("/app?gift=preview").text
+    sign_in(client, "plain@example.ru", name="Олег")
+    assert "data-gift" not in client.get("/app?gift=preview").text
