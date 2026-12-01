@@ -10,11 +10,13 @@ case per person is allowance × budget — see docs/economics.md.
 """
 from __future__ import annotations
 
+import datetime as dt
+
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from .config import get_settings
-from .models import Member, Plan, Situation, Subscription, User, now
+from .models import Member, Situation, Subscription, User, now
 
 FREE, PRO = "free", "pro"
 NAMES = {FREE: "Бесплатный", PRO: "Полный"}
@@ -83,17 +85,26 @@ def summary(db: Session, user: User) -> dict:
 
 
 GIFT_AFTER, GIFT_PLANS = 2, 5   # after the second разбор a free user gets five more, once
+GIFT_UNTIL = dt.datetime(2026, 12, 15, 21, 0)   # the offer runs through 15 December 2026, Moscow time (UTC here)
 
 
-def gift(db: Session, user: User) -> bool:
-    """Grant the gift if it is due, and say whether to show it now (once, on the next page)."""
-    if user.gift_at is None and tier(db, user) == FREE:
-        done = db.scalar(select(func.count(Plan.id)).where(Plan.user_id == user.id)) or 0
-        if done >= GIFT_AFTER:
-            user.extra_plans = (user.extra_plans or 0) + GIFT_PLANS
-            user.gift_at = now()
-            db.commit()
-    if user.gift_at and not user.gift_seen_at:
+def started(db: Session, user: User) -> int:
+    return db.scalar(select(func.count(Situation.id)).where(Situation.user_id == user.id)) or 0
+
+
+def grant_gift(db: Session, user: User) -> None:
+    """Two разборов or more on the free plan, while the offer runs: five more, once — also when none are left."""
+    if user.gift_at is None and now() < GIFT_UNTIL and tier(db, user) == FREE and started(db, user) >= GIFT_AFTER:
+        user.extra_plans = (user.extra_plans or 0) + GIFT_PLANS
+        user.gift_at = now()
+        db.commit()
+
+
+def gift(db: Session, user: User, show: bool = True) -> bool:
+    """Grant the gift if it is due, and say whether to show it now: once, on a calm screen
+    (the start page or a ready plan), not in the middle of the mentor's questions."""
+    grant_gift(db, user)
+    if show and user.gift_at and not user.gift_seen_at:
         user.gift_seen_at = now()
         db.commit()
         return True

@@ -517,7 +517,7 @@ def app_home(request: Request, user: User = Depends(auth.require_user), db: Sess
     if request.query_params.get("gift") == "preview" and user.email in get_settings().admins:
         show_gift = True
     return page(request, "app.html", user=user, current=None, **_sidebar(db, user),
-                limit=not access.can_start(db, user), show_gift=show_gift, GIFT_PLANS=access.GIFT_PLANS)
+                limit=not access.can_start(db, user), show_gift=show_gift, GIFT_PLANS=access.GIFT_PLANS, gift_done=access.started(db, user))
 
 
 def _own_situation(db: Session, user: User, sid: int) -> Situation:
@@ -601,6 +601,7 @@ async def app_new(text: str = Form(""), file: UploadFile | None = File(None),
         return _file_error("/app", e)
     if not text.strip() and not attached:
         return see_other("/app")
+    access.grant_gift(db, user)          # the gift comes before the limit: someone with none left still gets it
     if not access.can_start(db, user):
         return see_other("/app?limit=1")
     access.consume(db, user)
@@ -624,9 +625,9 @@ def app_situation(request: Request, sid: int, err: int = 0, user: User = Depends
         return r
     sit = _own_situation(db, user, sid)
     learn_report = _learn_report(db, user, sit)
-    show_gift = access.gift(db, user)
+    show_gift = access.gift(db, user, show=sit.plan is not None)
     return page(request, "app.html", user=user, current=sit, err=err, **_sidebar(db, user), learn_report=learn_report, L=learn,
-                show_gift=show_gift, GIFT_PLANS=access.GIFT_PLANS,
+                show_gift=show_gift, GIFT_PLANS=access.GIFT_PLANS, gift_done=access.started(db, user),
                 limit=False, room=sit.stage != "follow" or mentor.can_talk(db, user, sit),
                 review_due=mentor.review_due(sit), can_prep=mentor.can_prep(db, user, sit),
                 ferr=request.query_params.get("ferr", ""))

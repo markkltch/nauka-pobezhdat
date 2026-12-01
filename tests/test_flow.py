@@ -502,3 +502,43 @@ def test_owner_can_preview_gift(client):
     assert "data-gift" in client.get("/app?gift=preview").text
     sign_in(client, "plain@example.ru", name="Олег")
     assert "data-gift" not in client.get("/app?gift=preview").text
+
+
+
+def test_gift_counts_started_разборы_even_when_none_are_left(client, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "free_beta", False)
+    monkeypatch.setattr(get_settings(), "free_plans_per_month", 2)
+    sign_in(client, "nogift@example.ru", name="Ольга")
+    for text in ("Сотрудник опаздывает", "Отдел не сдаёт отчёты"):   # two разборы started, no plans yet
+        client.post("/app/new", data={"text": text})
+    page = client.get("/app").text                    # the monthly two are spent — the gift still comes
+    assert "data-gift" in page
+    with SessionLocal() as db:
+        u = db.scalars(select(User).where(User.email == "nogift@example.ru")).one()
+        assert u.extra_plans == 5
+    assert client.post("/app/new", data={"text": "Третья ситуация"}, follow_redirects=False).headers["location"] != "/app?limit=1"
+
+
+def test_gift_reaches_someone_with_none_left_and_ends_on_time(client, monkeypatch):
+    from app import access
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "free_beta", False)
+    monkeypatch.setattr(get_settings(), "free_plans_per_month", 2)
+    sign_in(client, "spent@example.ru", name="Ира")
+    for text in ("Первая ситуация", "Вторая ситуация"):          # both free разборы are used, no plans yet
+        page = client.post("/app/new", data={"text": text}).text
+    assert "data-gift" not in page                               # not in the middle of the mentor's questions
+    r = client.post("/app/new", data={"text": "Третья ситуация"}, follow_redirects=False)
+    assert "limit" not in r.headers["location"]                  # the gift let the third one start
+    with SessionLocal() as db:
+        u = db.scalars(select(User).where(User.email == "spent@example.ru")).one()
+        assert u.gift_at and u.extra_plans == access.GIFT_PLANS - 1
+    page = client.get("/app").text                               # the start page is a calm place to show it
+    assert "data-gift" in page and "уже 3 разбора" in page
+    # after 15 December nobody new gets it
+    monkeypatch.setattr(access, "GIFT_UNTIL", access.now())
+    sign_in(client, "late@example.ru", name="Поздний")
+    for text in ("Первая", "Вторая"):
+        client.post("/app/new", data={"text": text})
+    assert "data-gift" not in client.get("/app").text

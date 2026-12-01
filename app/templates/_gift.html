@@ -16,7 +16,7 @@
   <p class="gift__eyebrow">Пакет из штаба</p>
   <h2 class="gift__title" id="gift-h">Дарим {{ GIFT_PLANS }} разборов</h2>
   <ol class="gift__tokens" aria-hidden="true">{% for i in range(GIFT_PLANS) %}<li style="--i: {{ i }}"><svg viewBox="0 0 24 24"><path d="M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z"/></svg></li>{% endfor %}</ol>
-  <p class="gift__text" id="gift-text">Вы провели два разбора — значит, метод уже работает на вас. Ещё {{ GIFT_PLANS }} разборов в подарок: они не сгорают в конце месяца и тратятся, когда закончатся бесплатные.</p>
+  <p class="gift__text" id="gift-text">Вы провели уже {{ gift_done|plural('разбор', 'разбора', 'разборов') }} — значит, метод работает на вас. Ещё {{ GIFT_PLANS }} разборов в подарок: они не сгорают в конце месяца и тратятся, когда закончатся бесплатные.</p>
   <form class="gift__actions" method="dialog">
     <a class="btn btn--primary" href="/app">Разобрать новую ситуацию</a>
     <button class="btn btn--secondary" value="later">Позже</button>
