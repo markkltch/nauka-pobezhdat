@@ -1,0 +1,24 @@
+{# The gift after the second разбор: a sealed dispatch from the штаб opens and five разборов come out. Shown once. #}
+<dialog class="gift" data-gift aria-labelledby="gift-h" aria-describedby="gift-text">
+  <div class="gift__stage" aria-hidden="true">
+    <div class="gift__glow"></div>
+    <div class="gift__env">
+      <div class="gift__back"></div>
+      <div class="gift__letter"><span class="gift__plus">+{{ GIFT_PLANS }}</span><span class="gift__word">разборов</span></div>
+      <svg class="gift__pocket" viewBox="0 0 240 150" preserveAspectRatio="none"><path d="M0 46 L120 104 L240 46 V150 H0 Z"/><path class="gift__line" d="M0 46 L120 104 L240 46"/></svg>
+      <svg class="gift__flap" viewBox="0 0 240 70" preserveAspectRatio="none"><path d="M0 0 H240 L120 70 Z"/></svg>
+      <div class="gift__seal">
+        <span class="gift__half gift__half--l"></span><span class="gift__half gift__half--r"></span>
+        <svg class="gift__mark" viewBox="0 0 24 24"><path d="M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z"/></svg>
+      </div>
+    </div>
+  </div>
+  <p class="gift__eyebrow">Пакет из штаба</p>
+  <h2 class="gift__title" id="gift-h">Дарим {{ GIFT_PLANS }} разборов</h2>
+  <ol class="gift__tokens" aria-hidden="true">{% for i in range(GIFT_PLANS) %}<li style="--i: {{ i }}"><svg viewBox="0 0 24 24"><path d="M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z"/></svg></li>{% endfor %}</ol>
+  <p class="gift__text" id="gift-text">Вы провели два разбора — значит, метод уже работает на вас. Ещё {{ GIFT_PLANS }} разборов в подарок: они не сгорают в конце месяца и тратятся, когда закончатся бесплатные.</p>
+  <form class="gift__actions" method="dialog">
+    <a class="btn btn--primary" href="/app">Разобрать новую ситуацию</a>
+    <button class="btn btn--secondary" value="later">Позже</button>
+  </form>
+</dialog>

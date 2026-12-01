@@ -14,7 +14,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from .config import get_settings
-from .models import Member, Situation, Subscription, User, now
+from .models import Member, Plan, Situation, Subscription, User, now
 
 FREE, PRO = "free", "pro"
 NAMES = {FREE: "Бесплатный", PRO: "Полный"}
@@ -80,3 +80,21 @@ def summary(db: Session, user: User) -> dict:
     t = tier(db, user)
     return {"tier": t, "tier_name": NAMES[t], "lifetime": lifetime(user), "used": used_this_month(db, user),
             "allowance": allowance(db, user), "extra": user.extra_plans or 0}
+
+
+GIFT_AFTER, GIFT_PLANS = 2, 5   # after the second разбор a free user gets five more, once
+
+
+def gift(db: Session, user: User) -> bool:
+    """Grant the gift if it is due, and say whether to show it now (once, on the next page)."""
+    if user.gift_at is None and tier(db, user) == FREE:
+        done = db.scalar(select(func.count(Plan.id)).where(Plan.user_id == user.id)) or 0
+        if done >= GIFT_AFTER:
+            user.extra_plans = (user.extra_plans or 0) + GIFT_PLANS
+            user.gift_at = now()
+            db.commit()
+    if user.gift_at and not user.gift_seen_at:
+        user.gift_seen_at = now()
+        db.commit()
+        return True
+    return False

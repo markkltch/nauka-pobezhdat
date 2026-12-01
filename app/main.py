@@ -512,8 +512,9 @@ def _gate(db: Session, user: User) -> RedirectResponse | None:
 def app_home(request: Request, user: User = Depends(auth.require_user), db: Session = Depends(get_db)):
     if r := _gate(db, user):
         return r
+    show_gift = access.gift(db, user)
     return page(request, "app.html", user=user, current=None, **_sidebar(db, user),
-                limit=not access.can_start(db, user))
+                limit=not access.can_start(db, user), show_gift=show_gift, GIFT_PLANS=access.GIFT_PLANS)
 
 
 def _own_situation(db: Session, user: User, sid: int) -> Situation:
@@ -620,7 +621,9 @@ def app_situation(request: Request, sid: int, err: int = 0, user: User = Depends
         return r
     sit = _own_situation(db, user, sid)
     learn_report = _learn_report(db, user, sit)
+    show_gift = access.gift(db, user)
     return page(request, "app.html", user=user, current=sit, err=err, **_sidebar(db, user), learn_report=learn_report, L=learn,
+                show_gift=show_gift, GIFT_PLANS=access.GIFT_PLANS,
                 limit=False, room=sit.stage != "follow" or mentor.can_talk(db, user, sit),
                 review_due=mentor.review_due(sit), can_prep=mentor.can_prep(db, user, sit),
                 ferr=request.query_params.get("ferr", ""))

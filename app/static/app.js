@@ -481,6 +481,33 @@
   // place of the dots. The field keeps its focus, so a phone keeps its keyboard. Anything unexpected (a sign-in
   // page, the month's limit, no conversation on the answer page) falls back to an ordinary page load.
   const composer = document.querySelector('form.composer');
+
+  // the gift after the second разбор: once, a moment after the plan is on screen
+  function gift() {
+    const d = document.querySelector('.feed dialog[data-gift]');
+    if (!d || typeof d.showModal !== 'function') return;
+    document.body.append(d);                       // out of the feed, so the next answer does not take it away
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => {
+      d.showModal(); d.classList.add('is-go');
+      d.querySelector('.btn--primary')?.focus({ preventScroll: true });
+      if (calm || !d.animate) return;
+      setTimeout(() => {                           // a small salute when the letter is out
+        const stage = d.querySelector('.gift__stage'), colors = ['#a8142f', '#e9cf97', '#b92a40', '#12201a'];
+        for (let i = 0; i < 26; i++) {
+          const sp = document.createElement('i'); sp.className = 'gift__spark'; sp.style.background = colors[i % 4];
+          stage.append(sp);
+          const a = (i / 26) * Math.PI * 2 + Math.random() * .3, r = 70 + Math.random() * 70;
+          sp.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
+                      { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r * .8 + 30}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }],
+                     { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).finished.then(() => sp.remove());
+        }
+      }, 1750);
+    }, calm ? 300 : 900);
+    d.addEventListener('close', () => d.remove(), { once: true });
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });   // a click on the dimmed backdrop
+  }
+  gift();
   if (composer && window.fetch && window.DOMParser) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ta = composer.querySelector('textarea'), fileIn = composer.querySelector('input[type=file]');
@@ -596,6 +623,7 @@
           const top = me ? me.getBoundingClientRect().top - origin - 16 : 0;
           const max = s.scrollHeight - s.clientHeight;
           s.scrollTo({ top: Math.min(Math.max(top, 0), max), behavior: reduce ? 'auto' : 'smooth' });
+          gift();
         }
       } catch {
         dots.remove(); mine.forEach(m => m.remove());

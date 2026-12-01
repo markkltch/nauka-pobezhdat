@@ -479,3 +479,19 @@ def test_privacy_lists_purposes_rights_and_no_foreign_fonts(client):
     for url in ("/", "/privacy", "/login"):
         assert "googleapis" not in client.get(url).text
     assert client.get("/static/fonts/fonts.css").status_code == 200
+
+
+def test_gift_after_second_plan_once(client, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "free_beta", False)   # the gift is for the free plan
+    monkeypatch.setattr(get_settings(), "free_plans_per_month", 3)
+    sign_in(client, "gift@example.ru", name="Олег Сомов")
+    for text in ("Склад и продажи спорят о сроках", "Новичок не вливается в команду"):
+        r = client.post("/app/new", data={"text": text}, follow_redirects=False)
+        sid = int(r.headers["location"].rsplit("/", 1)[1])
+        page = client.post(f"/app/{sid}/say", data={"text": "Оба отдела мои, срок — месяц"}).text
+    assert "data-gift" in page                       # the page right after the second plan shows the dispatch
+    assert "data-gift" not in client.get(f"/app/{sid}").text   # and only once
+    with SessionLocal() as db:
+        u = db.scalars(select(User).where(User.email == "gift@example.ru")).one()
+        assert u.extra_plans == 5 and u.gift_at and u.gift_seen_at

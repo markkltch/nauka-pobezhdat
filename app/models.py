@@ -31,6 +31,8 @@ class User(Base):
     consent_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
     ip_consent_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
     extra_plans: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # bought разборы left
+    gift_at: Mapped[dt.datetime | None] = mapped_column(DateTime)  # the gift of разборов after the second one
+    gift_seen_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
     # sign-in
     password_hash: Mapped[str] = mapped_column(String(200), default="", server_default="")
     failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
